@@ -1,0 +1,81 @@
+{% extends "admin.html" %}
+{% import "admin.html" as ui %}
+{% block title %}{{ enquiry.reference }}{% endblock %}
+{% block work %}
+<p><a href="{{ url_for('admin.enquiries') }}">All enquiries</a></p>
+<h1>{{ enquiry.name }}, {{ enquiry.company }}</h1>
+<div class="detail-grid">
+  <div>
+    <section class="section">
+      <h2>{{ enquiry.service }}</h2>
+      <p class="message">{{ enquiry.message }}</p>
+    </section>
+
+    <section class="reply section" id="reply">
+      <h2>AI suggested reply
+        {% if reply %}<span>{{ "Approved" if reply.state == "approved" else "Draft, not approved" }}</span>{% endif %}</h2>
+      {% if reply %}
+      <p class="hint">Written by {{ AI_LABELS[reply.source] }}{% if reply.edited %}, then edited by a person{% endif %}. Last saved {{ reply.updated_at|uk_time }}.</p>
+      <form method="post" action="{{ url_for('admin.save_reply', enquiry_id=enquiry.id) }}" class="section">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label for="body">Review and edit before use</label>
+        <textarea id="body" name="body" rows="16" maxlength="{{ max_reply }}" required>{{ reply.body }}</textarea>
+        <div class="actions">
+          <button class="button primary" name="action" value="approve">Approve reply</button>
+          <button class="button" name="action" value="draft">{{ "Move back to draft" if reply.state == "approved" else "Save draft" }}</button>
+          {% if reply.state == "approved" %}
+          <button class="button" type="button" data-copy="body" hidden>Copy reply</button>
+          <a href="mailto:{{ enquiry.email|urlencode }}?subject={{ ('Your enquiry ' ~ enquiry.reference)|urlencode }}&amp;body={{ reply.body|replace('\n', '\r\n')|urlencode }}">Open in email app</a>
+          {% endif %}
+        </div>
+      </form>
+      {% else %}<p>No draft yet. Choose a tone and generate one, then review and edit it.</p>{% endif %}
+      <form method="post" action="{{ url_for('admin.generate', enquiry_id=enquiry.id) }}" class="generate{% if reply %} divide{% endif %}" data-busy="Writing draft…">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        {% if reply and (reply.edited or reply.state == "approved") %}
+        <label class="check"><input type="checkbox" name="replace" value="1"> Replace the current reply</label>
+        {% endif %}
+        <div><label for="tone">Tone</label>
+          <select id="tone" name="tone">{% for t in TONES %}<option value="{{ t }}"{% if t == settings.tone %} selected{% endif %}>{{ t|capitalize }}</option>{% endfor %}</select></div>
+        <div class="actions">
+          <button class="button{% if not reply %} primary{% endif %}">{{ "Generate again" if reply else "Generate AI reply" }}</button>
+          {% if offer_template and provider != "mock" %}<button class="button" name="use_template" value="1">Use a built-in template</button>{% endif %}
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div>
+    <section class="section">
+      <h2>Status</h2>
+      <p>{{ ui.status(enquiry.status) }}</p>
+      <form method="post" action="{{ url_for('admin.update_status', enquiry_id=enquiry.id) }}" class="section">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label for="status">Change status</label>
+        <select id="status" name="status">{% for s in STATUSES %}<option{% if s == enquiry.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <button class="button">Update status</button>
+      </form>
+    </section>
+    <section class="section">
+      <h2>Details</h2>
+      <dl class="facts">
+        <dt>Email</dt><dd><a href="mailto:{{ enquiry.email|urlencode }}">{{ enquiry.email }}</a></dd>
+        <dt>Reference</dt><dd>{{ enquiry.reference }}</dd>
+        <dt>Received</dt><dd>{{ enquiry.created_at|uk_time }}</dd>
+      </dl>
+    </section>
+    <section class="section">
+      <h2>History</h2>
+      <ol class="log" reversed>{% for event in events %}<li>{{ event.detail }}<br><span class="hint">{{ event.created_at|uk_time }}</span></li>{% endfor %}</ol>
+    </section>
+    <details>
+      <summary>Delete this enquiry</summary>
+      <form method="post" action="{{ url_for('admin.delete', enquiry_id=enquiry.id) }}" class="section">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label class="check"><input type="checkbox" name="confirm" value="1" required> Permanently delete the enquiry and its reply</label>
+        <button class="button">Delete enquiry</button>
+      </form>
+    </details>
+  </div>
+</div>
+{% endblock %}

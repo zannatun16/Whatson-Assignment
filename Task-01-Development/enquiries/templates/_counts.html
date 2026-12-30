@@ -1,0 +1,5 @@
+<div class="counts">
+  {% for label, total in counts.items() %}
+  <a href="{{ url_for('admin.enquiries', status=label if label != 'Total' else none) }}">{{ label }} <strong>{{ total }}</strong></a>
+  {% endfor %}
+</div>

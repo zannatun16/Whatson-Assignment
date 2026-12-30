@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Send an enquiry{% endblock %}
+{% macro error(name) %}{% if errors[name] %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro invalid(name) %}{% if errors[name] %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}{% endmacro %}
+{% block body %}
+<div class="public">
+  <aside>
+    <span class="brand">WhatsOn</span>
+    <h1>Tell us what you need built</h1>
+    <p>Websites, chatbots, voice agents and automations for UK businesses. A person reads every enquiry and checks every reply before it goes out.</p>
+  </aside>
+  <main>
+    {% if errors %}
+    <div class="notice error" role="alert">
+      Your enquiry hasn't been sent yet. Check {{ "this field" if errors|length == 1 else "these fields" }}:
+      {% for field in errors %}<a href="#{{ field }}">{{ field }}</a>{{ ", " if not loop.last }}{% endfor %}.
+    </div>
+    {% endif %}
+    <form method="post" class="fields" data-busy="Sending…" novalidate>
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <div class="trap" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div>
+        <label for="name">Full name</label>
+        <input id="name" name="name" value="{{ values.name }}" autocomplete="name" maxlength="80" required{{ invalid("name") }}>
+        {{ error("name") }}
+      </div>
+      <div class="pair">
+        <div>
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" value="{{ values.email }}" autocomplete="email" maxlength="254" required{{ invalid("email") }}>
+          {{ error("email") }}
+        </div>
+        <div>
+          <label for="company">Company</label>
+          <input id="company" name="company" value="{{ values.company }}" autocomplete="organization" maxlength="120" required{{ invalid("company") }}>
+          {{ error("company") }}
+        </div>
+      </div>
+      <div>
+        <label for="service">Service you need</label>
+        <select id="service" name="service" required{{ invalid("service") }}>
+          <option value="">Choose a service</option>
+          {% for service in services %}<option{% if service == values.service %} selected{% endif %}>{{ service }}</option>{% endfor %}
+        </select>
+        {{ error("service") }}
+      </div>
+      <div>
+        <label for="message">What would you like to do?</label>
+        <textarea id="message" name="message" rows="7" maxlength="3000" data-count="message-count" required{{ invalid("message") }}>{{ values.message }}</textarea>
+        <p class="hint" id="message-count">Up to 3,000 characters</p>
+        {{ error("message") }}
+      </div>
+      <p class="hint">We use these details to answer your enquiry. AI may help draft the reply. If it does, your email address, surname and company name are not shared with the AI service unless you include them in your message.</p>
+      <div><button class="button primary">Send enquiry</button></div>
+    </form>
+  </main>
+</div>
+{% endblock %}

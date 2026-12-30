@@ -1,0 +1,27 @@
+{% extends "admin.html" %}
+{% block title %}Settings{% endblock %}
+{% block work %}
+<h1>Settings</h1>
+<div class="columns">
+  <section class="section">
+    <h2>Reply style</h2>
+    <form method="post" class="fields">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <div><label for="business_name">Business name</label><input id="business_name" name="business_name" value="{{ settings.business_name }}" maxlength="80" required></div>
+      <div><label for="sign_off">Sign-off</label><input id="sign_off" name="sign_off" value="{{ settings.sign_off }}" maxlength="80" required></div>
+      <div><label for="tone">Default tone</label>
+        <select id="tone" name="tone">{% for t in TONES %}<option value="{{ t }}"{% if t == settings.tone %} selected{% endif %}>{{ t|capitalize }}</option>{% endfor %}</select></div>
+      <div><button class="button primary">Save settings</button></div>
+    </form>
+  </section>
+  <section class="section">
+    <h2>AI service</h2>
+    <dl class="facts">
+      <dt>Service</dt><dd>{{ AI_LABELS.get(provider, provider) }}</dd>
+      <dt>Model</dt><dd>{{ model or "None" }}</dd>
+      <dt>API key</dt><dd>{{ "Saved" if has_key else "Not set" }}</dd>
+    </dl>
+    <p class="hint">These come from the .env file on the server, so the key is never shown or stored in the database.</p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% macro error(name) %}{% if errors[name] %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro invalid(name) %}{% if errors[name] %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}{% endmacro %}
+{% block head %}
+  <title>AI Automation for UK Businesses: Chatbots, Voice Agents | WhatsOn</title>
+  <meta name="description" content="AI chatbots, voice agents, social media and workflow automation for UK businesses. Answer enquiries out of hours and cut admin. Book a free consultation.">
+  <link rel="canonical" href="{{ config.SITE_URL }}/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="AI automation for UK businesses">
+  <meta property="og:description" content="Chatbots, voice agents and workflows that keep answering after your team goes home.">
+  <meta property="og:url" content="{{ config.SITE_URL }}/">
+  <script type="application/ld+json">{{ structured_data|safe }}</script>
+  <script src="{{ url_for('static', filename='js/page.js') }}" defer></script>
+{% endblock %}
+{% block body %}
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/">WhatsOn</a>
+  <nav aria-label="Main">
+    <a href="#services">Services</a><a href="#benefits">Benefits</a><a href="#questions">Questions</a>
+    <a class="button" href="#contact">Book a consultation</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div>
+    <h1>AI automation that answers when your team can’t</h1>
+    <p class="lead">We build chatbots, voice agents and workflows for UK businesses, so evening calls, weekend messages and repeat admin get dealt with without extra staff.</p>
+    <p class="actions"><a class="button primary" href="#contact">Book a consultation</a><a class="button" href="#services">See the services</a></p>
+  </div>
+  <figure class="week" id="week">
+    <p class="week-sum" aria-live="polite"><span class="staffed"><b id="staffed">40</b> hours your team is in</span> <span class="covered"><b id="covered">128</b> hours AI can cover</span></p>
+    <div class="grid" aria-hidden="true">
+      {% for day in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}{% set d = loop.index0 %}
+      <span class="day">{{ day }}</span>{% for hour in range(24) %}<i{% if d < 5 and 9 <= hour < 17 %} class="on"{% endif %}></i>{% endfor %}
+      {% endfor %}
+      <span></span><span class="hour">0:00</span><span class="hour">6:00</span><span class="hour">12:00</span><span class="hour">18:00</span>
+    </div>
+    <figcaption>One week, one square an hour.</figcaption>
+    <form id="hours" hidden>
+      <label>Open at <select name="open">{% for h in range(5, 13) %}<option value="{{ h }}"{% if h == 9 %} selected{% endif %}>{{ h }}:00</option>{% endfor %}</select></label>
+      <label>Close at <select name="close">{% for h in range(13, 24) %}<option value="{{ h }}"{% if h == 17 %} selected{% endif %}>{{ h }}:00</option>{% endfor %}</select></label>
+      <label>Days <select name="days"><option value="5">Mon to Fri</option><option value="6">Mon to Sat</option><option value="7">Every day</option></select></label>
+    </form>
+  </figure>
+</section>
+
+<section id="services" class="block">
+  <h2>What we automate</h2>
+
+  <article class="service">
+    <div>
+      <h3>AI customer support chatbots</h3>
+      <p>A chatbot on your website or WhatsApp that answers from your own guides, prices and policies. When it can't help, it collects the details and passes the conversation to your team.</p>
+      <p>Good for opening hours, order questions, bookings and the ten things everyone asks.</p>
+    </div>
+    <div class="sample chat">
+      <p class="sample-title">Try it: ask about our services</p>
+      <div id="chat-log" class="log" role="log">
+        <p class="bot">Hello, I'm an automated assistant. I can answer questions from this page.</p>
+      </div>
+      <div id="chat-tools" hidden>
+        <div class="prompts"><button type="button">How much does it cost?</button><button type="button">Is it GDPR compliant?</button><button type="button">Does it work with HubSpot?</button></div>
+        <form id="chat-form"><label class="hidden-label" for="chat-input">Your question</label><input id="chat-input" maxlength="300" placeholder="Type a question" autocomplete="off" required><button class="button">Ask</button></form>
+      </div>
+      <p class="note">Simple keyword demo. No AI model is connected, and nothing you type is stored.</p>
+    </div>
+  </article>
+
+  <article class="service">
+    <div>
+      <h3>AI voice agents and telesales automation</h3>
+      <p>A voice agent that picks up when lines are busy or closed, takes the details, books a slot in your calendar and sends urgent calls to a person.</p>
+      <p>For telesales, it calls back people who have asked to hear from you, qualifies them and books a meeting for your sales team.</p>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Example call, 21:40 on a Tuesday</p>
+      <dl class="call">{% for who, line in c.CALL %}<div><dt>{{ who }}</dt><dd>{{ line }}</dd></div>{% endfor %}</dl>
+      <p class="note">Illustration with an invented business.</p>
+    </div>
+  </article>
+
+  <article class="service">
+    <div>
+      <h3>AI social media automation</h3>
+      <p>Drafts posts from your real work, such as finished jobs, new stock and customer questions, then schedules them across your channels.</p>
+      <p>You approve every post. Nothing is published on its own.</p>
+    </div>
+    <div class="sample">
+      <p class="sample-title">Example content week</p>
+      <ul class="posts">{% for day, idea, state in c.POSTS %}<li><b>{{ day }}</b><span>{{ idea }}</span><em{% if state != "Approved" %} class="wait"{% endif %}>{{ state }}</em></li>{% endfor %}</ul>
+    </div>
+  </article>
+
+  <article class="service">
+    <div>
+      <h3>Business workflow automation</h3>
+      <p>We connect the tools you already use, so a new enquiry, booking or invoice moves from one to the next without anyone retyping it.</p>
+      <p>We can work with most CRMs, calendars, inboxes and spreadsheets, using APIs, webhooks, n8n or Zapier.</p>
+    </div>
+    <div class="sample">
+      <p class="sample-title">From enquiry to follow-up</p>
+      <ol class="flow">{% for title, text in c.WORKFLOW %}<li><b>{{ title }}</b> {{ text }}</li>{% endfor %}</ol>
+    </div>
+  </article>
+</section>
+
+<section id="benefits" class="block dark">
+  <h2>What changes for your business</h2>
+  <dl class="benefits">{% for title, text in c.BENEFITS %}<div><dt>{{ title }}</dt><dd>{{ text }}</dd></div>{% endfor %}</dl>
+  <p><a class="button primary" href="#contact">Find out what you could automate</a></p>
+</section>
+
+<section id="use-cases" class="block">
+  <h2>Where UK businesses can start</h2>
+  <table>
+    <thead><tr><th scope="col">Business</th><th scope="col">What gets stuck</th><th scope="col">What we'd automate</th></tr></thead>
+    <tbody>{% for who, problem, fix in c.USE_CASES %}<tr><th scope="row">{{ who }}</th><td data-label="What gets stuck">{{ problem }}</td><td data-label="What we'd automate">{{ fix }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <h2 class="later">How a project runs</h2>
+  <ol class="steps">{% for title, text in c.STEPS %}<li><h3>{{ title }}</h3><p>{{ text }}</p></li>{% endfor %}</ol>
+</section>
+
+<section id="questions" class="block faq">
+  <h2>Questions people ask about AI automation</h2>
+  <div>{% for question, answer, _ in c.FAQS %}<details{% if loop.first %} open{% endif %}><summary><h3>{{ question }}</h3></summary><p>{{ answer }}</p></details>{% endfor %}</div>
+</section>
+
+<section id="contact" class="contact">
+  <div>
+    <h2>Book a free consultation</h2>
+    <p>Tell us what takes up your time or where enquiries slip through. We'll reply with a few questions or a time to talk, and we'll say so if automation isn't the right answer.</p>
+  </div>
+  <form method="post" action="/enquire#contact" novalidate>
+    {% if problem %}<p class="notice" role="alert">{{ problem }}</p>{% endif %}
+    {% if errors %}<p class="notice" role="alert">Your enquiry hasn't been sent yet. Check: {% for f in errors %}<a href="#{{ f }}">{{ f }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="source" value="{{ values.source }}">
+    <div class="trap" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div><label for="name">Your name</label><input id="name" name="name" value="{{ values.name }}" autocomplete="name" maxlength="80" required{{ invalid("name") }}>{{ error("name") }}</div>
+    <div><label for="email">Business email</label><input id="email" name="email" type="email" value="{{ values.email }}" autocomplete="email" maxlength="254" required{{ invalid("email") }}>{{ error("email") }}</div>
+    <div><label for="company">Company</label><input id="company" name="company" value="{{ values.company }}" autocomplete="organization" maxlength="120" required{{ invalid("company") }}>{{ error("company") }}</div>
+    <div><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" value="{{ values.phone }}" autocomplete="tel" maxlength="24"{{ invalid("phone") }}>{{ error("phone") }}</div>
+    <div class="wide"><label for="service">What are you interested in?</label>
+      <select id="service" name="service" required{{ invalid("service") }}><option value="">Choose one</option>{% for s in c.SERVICES %}<option{% if s == values.service %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>{{ error("service") }}</div>
+    <div class="wide"><label for="message">What would you like to fix? (optional)</label><textarea id="message" name="message" rows="4" maxlength="2000"{{ invalid("message") }}>{{ values.message }}</textarea>{{ error("message") }}</div>
+    <label class="check wide"><input type="checkbox" name="marketing" value="1"{% if values.marketing %} checked{% endif %}> Email me occasional automation tips. You can stop these at any time.</label>
+    <p class="wide small">We use your details to answer this enquiry. Read the <a href="/privacy">privacy notice</a>.</p>
+    <div class="wide"><button class="button primary">Book a consultation</button></div>
+  </form>
+</section>
+</main>
+<footer><span class="brand">WhatsOn</span><span>AI automation services for businesses across the UK. Built as a candidate assessment, not a live offer.</span><a href="/privacy">Privacy notice</a></footer>
+{% endblock %}

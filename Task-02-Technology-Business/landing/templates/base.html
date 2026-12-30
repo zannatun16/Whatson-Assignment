@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% block head %}{% endblock %}
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="preload" as="font" type="font/woff" crossorigin href="{{ url_for('static', filename='fonts/firasans-extrabold.woff') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% block body %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,20 @@
+{% extends "admin.html" %}
+{% block title %}AI replies{% endblock %}
+{% block work %}
+<h1>AI replies</h1>
+<p>Drafts that still need a person come first. Nothing is sent from this app.</p>
+{% if rows %}
+<table>
+  <thead><tr><th>Customer</th><th>Company</th><th>Reply</th><th>Written by</th><th>Last saved</th></tr></thead>
+  <tbody>{% for row in rows %}
+    <tr>
+      <td data-label="Customer"><a href="{{ url_for('admin.detail', enquiry_id=row.enquiry_id) }}#reply">{{ row.name }}</a></td>
+      <td data-label="Company">{{ row.company }}</td>
+      <td data-label="Reply">{{ "Approved" if row.state == "approved" else "Draft" }}{{ ", edited" if row.edited }}</td>
+      <td data-label="Written by">{{ AI_LABELS[row.source] }}</td>
+      <td data-label="Last saved">{{ row.updated_at|uk_time }}</td>
+    </tr>{% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">No replies yet. Open an <a href="{{ url_for('admin.enquiries') }}">enquiry</a> and generate one.</p>{% endif %}
+{% endblock %}

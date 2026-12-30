@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<main class="single stack">
+  <span class="brand">WhatsOn</span>
+  <h1>{{ title }}</h1>
+  <p>{{ advice }}</p>
+  <p><a href="{{ url_for('admin.enquiries' if session.get('admin') else 'public.enquiry_form') }}">{{ "Go to enquiries" if session.get("admin") else "Go to the enquiry form" }}</a></p>
+</main>
+{% endblock %}

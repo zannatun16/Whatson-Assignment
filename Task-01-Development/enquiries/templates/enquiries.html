@@ -1,0 +1,40 @@
+{% extends "admin.html" %}
+{% import "admin.html" as ui %}
+{% block title %}Enquiries{% endblock %}
+{% block work %}
+<h1>Business enquiries</h1>
+{% include "_counts.html" %}
+<form class="filters" role="search">
+  <div><label for="q">Search</label><input id="q" name="q" type="search" value="{{ filters.q }}" placeholder="Name, company, email, message or reference"></div>
+  <div><label for="status">Status</label>
+    <select id="status" name="status"><option value="">Any</option>{% for s in STATUSES %}<option{% if s == filters.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div><label for="service">Service</label>
+    <select id="service" name="service"><option value="">Any</option>{% for s in SERVICES %}<option{% if s == filters.service %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <button class="button">Apply</button>
+</form>
+{% if filtered %}<p>{{ total }} {{ "match" if total == 1 else "matches" }}. <a href="{{ url_for('admin.enquiries') }}">Clear search and filters</a></p>{% endif %}
+{% if rows %}
+<table>
+  <thead><tr><th>Customer</th><th>Company</th><th>Service</th><th>Status</th><th>Received</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td data-label="Customer"><a href="{{ url_for('admin.detail', enquiry_id=row.id) }}">{{ row.name }}</a></td>
+      <td data-label="Company">{{ row.company }}</td>
+      <td data-label="Service">{{ row.service }}</td>
+      <td data-label="Status">{{ ui.status(row.status) }}</td>
+      <td data-label="Received">{{ row.created_at|uk_time }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  <span>{% if page > 1 %}<a href="{{ url_for('admin.enquiries', page=page-1, **filters) }}">Newer enquiries</a>{% endif %}</span>
+  <span>Page {{ page }} of {{ pages }}</span>
+  <span>{% if page < pages %}<a href="{{ url_for('admin.enquiries', page=page+1, **filters) }}">Older enquiries</a>{% endif %}</span>
+</nav>
+{% endif %}
+{% elif filtered %}<p class="empty">Nothing matches. Try a shorter search or fewer filters.</p>
+{% else %}<p class="empty">No enquiries yet. They will appear here when someone sends <a href="{{ url_for('public.enquiry_form') }}">the form</a>.</p>{% endif %}
+{% endblock %}
